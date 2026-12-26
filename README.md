@@ -1,27 +1,25 @@
-# PA-MG4 vs. core density: agreement analysis and one-point calibration
+# PA-MG4 vs. core density: equivalence testing and one-parameter offset calibration
 
-Code and data for the paper "Statistical Assessment of the Agreement Between an
-Electromagnetic Asphalt Density Gauge and Cores in Non-Destructive Density Testing,
-with a One-Point Calibration Model" (submitted to ICAIIT, Vol. 15, Issue 2).
+Code and data for the paper "Agreement of an Electromagnetic Density Gauge with Asphalt Cores: Equivalence Testing and Cross-Validated One-Parameter Offset Calibration" (ICAIIT, Vol. 15, Issue 2).
 
 ## Contents
-- `analysis.py` – full analysis (Bland–Altman, paired t / Wilcoxon, TOST, bootstrap,
-  ICC, leave-one-out and leave-one-section-out calibration, K-based decisions, lab comparison)
-- `field_data.csv` – 24 field points (4 road sections): layer thickness, core density,
-  plant mixture density, five PA-MG4 readings per point (g/cm3)
-- `lab_data.csv` – 10 laboratory specimens: sector-compactor reference, PA-MG4, GOST 12801-98 specimen
-- `results.json`, `revision_results.json` – numbers reported in the paper (revision: ICC CIs, section-level analysis, LOSO folds, decision confusion matrices, Bayesian core planning); `figures/` – Figures 1–3 (300 dpi)
+
+analysis.py: full analysis (Bland–Altman limits with confidence intervals, paired t and Wilcoxon tests, TOST, bootstrap, section-level sensitivity analysis, ICC with confidence intervals, leave-one-out and leave-one-section-out calibration, decision confusion matrices, Bayesian offset updating and core-number planning, laboratory comparison).
+
+field_data.csv: 24 field points on 4 road sections with section ID, layer thickness, core density, plant mixture density and the five individual PA-MG4 readings per point, g/cm3.
+
+lab_data.csv: 10 laboratory specimens with the sector-compactor reference density, PA-MG4 reading and GOST 12801-98 specimen density, g/cm3.
+
+results.json and revision_results.json: all numbers reported in the paper. figures/: Figures 1–3, 300 dpi.
 
 ## Run
-```
-pip install -r requirements.txt
-python analysis.py
-```
-Random seed for bootstrap: 20261207 (set in the script). Output files are written to
-the working directory and `figures/`.
+
+Install the dependencies with pip install -r requirements.txt and run python analysis.py. The random seed (20261207) is set in the script. Results are written to the working directory and figures/.
 
 ## Licence
+
 Code: MIT. Data and figures: CC BY 4.0.
 
 ## Citation
-See `CITATION.cff` (update with the DOI after the Zenodo release).
+
+See CITATION.cff and the Zenodo DOI of this release.
