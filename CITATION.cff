@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "PA-MG4 vs. core density: agreement analysis and one-point calibration"
+authors:
+  - given-names: Farrux
+    family-names: Xolmuminov
+  - given-names: Bobomurod
+    family-names: Qurbonov
+  - given-names: Sherzodbek
+    family-names: Isroilov
+  - given-names: Baxtiyor
+    family-names: Dadajonov
+  - given-names: Nursulton
+    family-names: Xolmurzayev
+  - given-names: Sukhrob
+    family-names: Mirzozoda
+license: MIT
+version: "1.1.0"
+date-released: "2026-12-22"
