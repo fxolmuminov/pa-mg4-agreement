@@ -264,3 +264,78 @@ V["cores_planning"] = plan
 V["cores_for_se"] = {str(tg): int(np.ceil((V["sigma_within"] / tg) ** 2)) for tg in (0.003, 0.004, 0.005)}
 with open("revision_results.json", "w") as fh:
     json.dump(V, fh, indent=1, default=float)
+
+# =====================================================================
+# Round-2 review analyses (ICAIIT, Dec 2026): exact limits of agreement,
+# corrected core-number planning from Equation (5) (prior variance includes
+# the uncertainty of the pooled offset), and held-out validation of the
+# acceptance guard band. Output: revision2_results.json
+# =====================================================================
+W = {}
+W["loa_exact"] = [float(bias - 1.96 * sd), float(bias + 1.96 * sd)]
+W["bias_exact"] = float(bias); W["sd_exact"] = float(sd)
+e_all = core - pa                                   # offset residuals e_j
+sd2 = V["sigma_within"] ** 2                        # within-section variance of d
+# (a) local cores only (flat prior): SE = sigma_d / sqrt(m)
+W["m_local_only"] = {str(tg): int(np.ceil(sd2 / tg ** 2)) for tg in (0.003, 0.004, 0.005)}
+# (b) Equation (5) with prior from the other sections; prior variance v0 = tau^2 + Var(c0)
+fold = {}
+for s in sites:
+    tr = site != s
+    so = np.array([(core[site == u] - pa[site == u]).mean() for u in sites if u != s])
+    sw2 = np.mean([(core[site == u] - pa[site == u]).var(ddof=1) for u in sites if u != s])
+    tau2 = max(so.var(ddof=1) - sw2 / 6, 0.002 ** 2)
+    v0 = tau2 + sw2 / tr.sum()
+    need = {str(tg): int(max(0, np.ceil(sw2 * (1 / tg ** 2 - 1 / v0)))) for tg in (0.002, 0.003, 0.004, 0.005)}
+    fold[s] = dict(tau=float(np.sqrt(tau2)), se_c0=float(np.sqrt(sw2 / tr.sum())), prior_sd=float(np.sqrt(v0)), m_needed=need)
+W["bayes_planning"] = fold
+# (c) re-run the held-out validation of (5) with the corrected prior variance
+plan2 = {}
+for m in range(6):
+    rb = []
+    for s in sites:
+        te = np.where(site == s)[0]; tr = site != s
+        c0 = (core[tr] - pa[tr]).mean()
+        so = np.array([(core[site == u] - pa[site == u]).mean() for u in sites if u != s])
+        sw2 = np.mean([(core[site == u] - pa[site == u]).var(ddof=1) for u in sites if u != s])
+        v0 = max(so.var(ddof=1) - sw2 / 6, 0.002 ** 2) + sw2 / tr.sum()
+        for comb in itertools.combinations(te, m):
+            e = core[list(comb)] - pa[list(comb)]
+            cb = (c0 / v0 + e.sum() / sw2) / (1 / v0 + m / sw2)
+            for j in te:
+                if j not in comb: rb.append(pa[j] + cb - core[j])
+    plan2[m] = float(np.sqrt(np.mean(np.square(rb))))
+W["bayes_rmse_corrected"] = plan2
+# (d) guard band: accept by gauge only if K_cal >= K_thr + g, otherwise core the point.
+# g = 1.96 * SD of calibrated K differences, estimated on training data only.
+kc = core / plant
+def kcal_loo(idx_tr, idx_te):
+    c = (core[idx_tr] - pa[idx_tr]).mean()
+    return (pa[idx_te] + c) / plant[idx_te]
+gb = {}
+for scheme in ("loo", "loso"):
+    groups = [np.array([i]) for i in range(n)] if scheme == "loo" else [np.where(site == s)[0] for s in sites]
+    for thr in (0.985, 0.99):
+        acc = []; fa = 0; cored = 0; gs = []
+        for te in groups:
+            tr = np.setdiff1d(np.arange(n), te)
+            # inner LOO on training points to estimate the spread of calibrated K
+            inner = np.array([kcal_loo(np.setdiff1d(tr, [j]), np.array([j]))[0] - kc[j] for j in tr])
+            g = 1.96 * inner.std(ddof=1); gs.append(g)
+            kt = kcal_loo(tr, te)
+            for j, kv in zip(te, kt):
+                if kv >= thr + g:
+                    acc.append(j)
+                    if kc[j] < thr - 1e-9: fa += 1
+                else:
+                    cored += 1
+        rej = int((kc < thr - 1e-9).sum()); okc = int((kc >= thr - 1e-9).sum())
+        gb[f"{scheme}_{thr}"] = dict(g_mean=float(np.mean(gs)), accepted=len(acc), false_accept=fa,
+                                     core_rejected=rej, fa_rate=fa / rej if rej else None,
+                                     cored=cored, coring_share=cored / n,
+                                     compliant_accepted=int(sum(kc[j] >= thr - 1e-9 for j in acc)), core_accepted=okc)
+W["guard_band"] = gb
+# (e) explicit false-acceptance rates of Table 4 (FA / core-rejected points)
+W["fa_rates"] = {k: (v["FA"] / (v["FA"] + v["TN"]) if (v["FA"] + v["TN"]) else None) for k, v in V["confusion"].items()}
+with open("revision2_results.json", "w") as fh:
+    json.dump(W, fh, indent=1, default=float)
