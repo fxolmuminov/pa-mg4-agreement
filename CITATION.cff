@@ -3,5 +3,5 @@ message: "If you use this code or data, please cite it as below."
 title: "PA-MG4 vs. core density: equivalence testing and one-parameter offset calibration (code and data)"
 authors: [{given-names: Farrux, family-names: Xolmuminov, orcid: "https://orcid.org/0009-0004-9409-4147"}, {given-names: Bobomurod, family-names: Qurbonov, orcid: "https://orcid.org/0000-0002-5613-1232"}, {given-names: Sherzodbek, family-names: Isroilov, orcid: "https://orcid.org/0009-0003-7960-9045"}, {given-names: Baxtiyor, family-names: Dadajonov, orcid: "https://orcid.org/0009-0009-7528-9834"}, {given-names: Nursulton, family-names: Xolmurzayev, orcid: "https://orcid.org/0009-0006-9766-7582"}, {given-names: Sukhrob, family-names: Mirzozoda, orcid: "https://orcid.org/0000-0002-9817-3633"}]
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-26"
+version: "1.1.0"
+date-released: "2026-12-28"
